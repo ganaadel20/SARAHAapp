@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { GenderEnum, ProviderEnum } from "../../common/enum/utils/user.enum";
+import { RoleEnum, GenderEnum, ProviderEnum } from "../../common/enum/utils/user.enum";
 const userSchema= new mongoose.Schema({
      firstName: {
         type: String,
@@ -23,7 +23,9 @@ const userSchema= new mongoose.Schema({
      },
      password: {
         type: String,
-        required: true,
+        required: function(){
+         return this.provider == ProviderEnum.google ? false : true
+        },
         trim: true,
         minLength: 6
      },
@@ -39,11 +41,14 @@ const userSchema= new mongoose.Schema({
         type: String,
         enum:Object.values(ProviderEnum),
         default: ProviderEnum.system
-     }
+     },
 
-
-
-},{
+     role: {
+        type: String,
+        enum:Object.values(RoleEnum),
+        default: RoleEnum.user
+     }},
+     {
     timestamps:true,
     strictQuery:true,
     toJSON: { virtuals:true}
